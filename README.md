@@ -1,2 +1,2 @@
 # sbx-aws-lightsail-base
-Base microVM environment for testing/dev
+Base Docker microVM environment for AWS Lightsail testing/dev
