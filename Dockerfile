@@ -24,3 +24,7 @@ RUN ARCH=$(uname -m) && \
 ENV AWS_PAGER=""
 
 WORKDIR /workspace
+
+# Copy helper scripts and make them executable
+COPY scripts/ /workspace/scripts/
+RUN chmod +x /workspace/scripts/*.sh
