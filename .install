@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+# Base utilities
+apt-get update && apt-get install -y \
+    curl \
+    git \
+    unzip \
+    ca-certificates \
+    sudo \
+    less \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install AWS CLI v2 (architecture-aware)
+ARCH=$(uname -m)
+curl "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH}.zip" -o "/tmp/awscliv2.zip"
+unzip -q /tmp/awscliv2.zip -d /tmp
+/tmp/aws/install
+rm -rf /tmp/aws /tmp/awscliv2.zip
+
+# Disable AWS CLI paging into `less` by default
+export AWS_PAGER=""
+
+# Set up workspace
+mkdir -p /workspace/scripts
+cp -r "$(dirname "$0")/scripts/"*.sh /workspace/scripts/
+chmod +x /workspace/scripts/*.sh
