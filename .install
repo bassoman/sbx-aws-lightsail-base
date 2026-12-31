@@ -16,15 +16,19 @@ apt-get update && apt-get install -y \
 
 # Install AWS CLI v2 (architecture-aware)
 ARCH=$(uname -m)
-curl "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH}.zip" -o "/tmp/awscliv2.zip"
-unzip -q /tmp/awscliv2.zip -d /tmp
-/tmp/aws/install
-rm -rf /tmp/aws /tmp/awscliv2.zip
+curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH}.zip" -o "/tmp/awscliv2.zip"
+unzip -q /tmp/awscliv2.zip -d /tmp/awscliv2
+/tmp/awscliv2/aws/install --update
+rm -rf /tmp/awscliv2 /tmp/awscliv2.zip
 
-# Disable AWS CLI paging into `less` by default
-export AWS_PAGER=""
+# Verify installation
+aws --version
 
-# Set up workspace
+# Disable AWS CLI paging into `less` by default (persistent)
+echo 'export AWS_PAGER=""' | tee -a /etc/profile.d/aws.sh > /dev/null
+chmod +x /etc/profile.d/aws.sh
+
+# Set up workspace scripts
 mkdir -p /workspace/scripts
 cp -r "$(dirname "$0")/scripts/"*.sh /workspace/scripts/
 chmod +x /workspace/scripts/*.sh
