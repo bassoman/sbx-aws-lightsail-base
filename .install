@@ -15,11 +15,18 @@ apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install AWS CLI v2 (architecture-aware)
-ARCH=$(uname -m)
-curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH}.zip" -o "/tmp/awscliv2.zip"
-unzip -q /tmp/awscliv2.zip -d /tmp/awscliv2
-/tmp/awscliv2/aws/install --update
-rm -rf /tmp/awscliv2 /tmp/awscliv2.zip
+if [[ -d /usr/local/aws-cli ]]; then
+    # Already installed — ensure the symlink is on PATH
+    if ! command -v aws &>/dev/null; then
+        ln -sf "$(find /usr/local/aws-cli -name aws -type f | head -1)" /usr/local/bin/aws
+    fi
+else
+    ARCH=$(uname -m)
+    curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH}.zip" -o "/tmp/awscliv2.zip"
+    unzip -q /tmp/awscliv2.zip -d /tmp/awscliv2
+    /tmp/awscliv2/aws/install --update
+    rm -rf /tmp/awscliv2 /tmp/awscliv2.zip
+fi
 
 # Verify installation
 aws --version
